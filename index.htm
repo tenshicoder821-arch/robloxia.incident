@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>April Fools Incident</title>
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: black;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+    }
+
+    #game {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    .background {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .character {
+        position: absolute;
+        bottom: 0;
+        height: 80%;
+        object-fit: contain;
+        transition: opacity 0.5s;
+    }
+
+    #left { left: 5%; }
+    #center { left: 35%; }
+    #right { right: 5%; }
+
+    #textbox {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        background: rgba(0,0,0,0.8);
+        color: white;
+        padding: 15px;
+        box-sizing: border-box;
+    }
+
+    #name {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    #choices {
+        margin-top: 10px;
+    }
+
+    .choice {
+        display: block;
+        margin: 5px 0;
+        padding: 8px;
+        background: #222;
+        border: 1px solid #555;
+        color: white;
+        cursor: pointer;
+    }
+
+    .choice:hover {
+        background: #444;
+    }
+</style>
+</head>
+<body>
+
+<div id="game">
+    <img id="bg" class="background" src="">
+    <img id="charLeft" class="character" style="display:none">
+    <img id="charCenter" class="character" style="display:none">
+    <img id="charRight" class="character" style="display:none">
+
+    <div id="textbox">
+        <div id="name"></div>
+        <div id="text"></div>
+        <div id="choices"></div>
+    </div>
+</div>
+
+<script>
+const script = [
+    { bg: "#000", narrator: "April 1st, 2012." },
+    { narrator: "An April Fools day." },
+    { narrator: "Robloxia was online." },
+    { narrator: "But something felt wrong." },
+
+    { bg: "bg_plaza.png" },
+    { show: { center: "ellernate_normal.png" }, name: "Ellernate", text: "Itrapped. Caleb. Come here." },
+    { show: { left: "caleb_normal.png" }, name: "Caleb", text: "What's going on?" },
+    { name: "Itrapped", text: "Why does the plaza look frozen?" },
+    { name: "Ellernate", text: "Because I found something." },
+    { name: "Ellernate", text: "A GUI." },
+    { name: "Caleb", text: "A... GUI?" },
+    { name: "Itrapped", text: "You mean an admin GUI?" },
+    { name: "Ellernate", text: "Not admin." },
+    { name: "Ellernate", text: "Control." },
+
+    { narrator: "The air glitched." },
+    { narrator: "Players stopped moving." },
+
+    { bg: "bg_glitch.png" },
+    { show: { center: "ellernate_corrupt.png" }, name: "Ellernate", text: "Robloxia responds to me now." },
+    { show: { left: "caleb_worried.png" }, name: "Caleb", text: "Ellernate... this stopped being funny." },
+    { name: "Itrapped", text: "This was supposed to be a joke." },
+    { name: "Itrapped", text: "It's April Fools." },
+    { name: "Ellernate", text: "Exactly." },
+    { name: "Ellernate", text: "The perfect day." },
+
+    { choice: true }
+];
+
+let index = 0;
+
+const bg = document.getElementById("bg");
+const charLeft = document.getElementById("charLeft");
+const charCenter = document.getElementById("charCenter");
+const charRight = document.getElementById("charRight");
+const nameBox = document.getElementById("name");
+const textBox = document.getElementById("text");
+const choicesBox = document.getElementById("choices");
+
+function next() {
+    choicesBox.innerHTML = "";
+    if (index >= script.length) return;
+
+    const line = script[index++];
+
+    if (line.bg) {
+        if (line.bg === "#000") {
+            bg.src = "";
+            bg.style.background = "black";
+        } else {
+            bg.style.background = "none";
+            bg.src = line.bg;
+        }
+    }
+
+    if (line.show) {
+        if (line.show.left) {
+            charLeft.src = line.show.left;
+            charLeft.style.display = "block";
+            charLeft.id = "left";
+        }
+        if (line.show.center) {
+            charCenter.src = line.show.center;
+            charCenter.style.display = "block";
+            charCenter.id = "center";
+        }
+    }
+
+    if (line.narrator) {
+        nameBox.textContent = "";
+        textBox.textContent = line.narrator;
+        return;
+    }
+
+    if (line.choice) {
+        nameBox.textContent = "";
+        textBox.textContent = "What will you do?";
+        addChoice("Expose Ellernate", exposeEnding);
+        addChoice("Destroy Robloxia with him", destroyEnding);
+        return;
+    }
+
+    nameBox.textContent = line.name;
+    textBox.textContent = line.text;
+}
+
+function addChoice(text, callback) {
+    const btn = document.createElement("div");
+    btn.className = "choice";
+    btn.textContent = text;
+    btn.onclick = callback;
+    choicesBox.appendChild(btn);
+}
+
+function exposeEnding() {
+    end([
+        "The GUI vanished.",
+        "The glitches stopped.",
+        "Robloxia survived.",
+        "But the April Fools incident was never forgotten."
+    ]);
+}
+
+function destroyEnding() {
+    end([
+        "Servers collapsed.",
+        "Games erased.",
+        "April 1st, 2012 was no joke.",
+        "Robloxia fell."
+    ]);
+}
+
+function end(lines) {
+    index = 0;
+    script.length = 0;
+    lines.forEach(l => script.push({ narrator: l }));
+    script.push({ narrator: "Happy Birthday." });
+    next();
+}
+
+document.body.onclick = () => {
+    if (choicesBox.children.length === 0) next();
+};
+
+next();
+</script>
+
+</body>
+</html>
